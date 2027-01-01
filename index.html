@@ -1,462 +1,356 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-  <title>Anany Pathak Portfolio</title>
-  <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="format-detection" content="telephone=no">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="author" content="">
-  <meta name="keywords" content="">
-  <meta name="description" content="">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anany Pathak — 3D Game Developer Portfolio</title>
+  <meta name="description" content="Interactive 3D portfolio of Anany Pathak — Godot, Unreal Engine 5, and Unity Game Developer. Creator of Paper Plane Adventure." />
+  <meta name="theme-color" content="#0f1a33" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Anany Pathak — 3D Game Developer Portfolio" />
+  <meta property="og:description" content="Interactive Three.js 3D showcase featuring Paper Plane Adventure (Godot 4.8), real .glb game models, Unreal Engine 5 &amp; Android apps." />
+  <meta property="og:image" content="https://ananypathak.github.io/assets/media/og_preview.jpg" />
+  <meta property="og:url" content="https://ananypathak.github.io/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Anany Pathak — 3D Game Developer Portfolio" />
+  <meta name="twitter:description" content="Interactive 3D game developer portfolio with live WebGL models &amp; sound effects." />
+  <meta name="twitter:image" content="https://ananypathak.github.io/assets/media/og_preview.jpg" />
+  <link rel="icon" type="image/webp" href="assets/media/app_icon.webp" />
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"
-    integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
+  <link rel="stylesheet" href="style.css" />
 
-  <link rel="stylesheet" type="text/css" href="css/normalize.css">
-  <link rel="stylesheet" type="text/css" href="css/vendor.css">
-  <link rel="stylesheet" type="text/css" href="fonts/icomoon.css">
-  <link rel="stylesheet" type="text/css" href="style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper/swiper-bundle.min.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700;800;900&display=swap"
-    rel="stylesheet">
-  <!-- script
-    ================================================== -->
-  <script src="js/modernizr.js"></script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
 </head>
+<body>
+  <!-- Full-viewport interactive Three.js 3D canvas -->
+  <canvas id="bg-canvas" aria-label="Interactive 3D Paper Plane Adventure showcase"></canvas>
 
-<body class="bg-dark">
-<audio autoplay>
-<source src="music/music.mp3" type="audio/mp3">
-</audio>
+  <!-- Subtle atmospheric scrim so foreground text always pops -->
+  <div class="scrim" aria-hidden="true"></div>
 
-  <header id="header">
-    <nav class="navbar navbar-expand-lg padding-small px-lg-4">
-      <div class="container-fluid ">
+  <!-- Loading indicator until GLBs settle -->
+  <div id="loader" class="loader">
+    <div class="loader-card">
+      <div class="paper-spinner" aria-hidden="true"></div>
+      <div class="loader-title">Folding 3D World…</div>
+      <div class="loader-bar"><span id="loader-fill"></span></div>
+    </div>
+  </div>
 
-        <div class="main-logo">
-          <a href="index.html">
-            <img src="images/ananypathak_logo.png" alt="logo">
+  <!-- Top Navigation -->
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="Primary navigation">
+      <a href="#hero" class="brand">
+        <img src="assets/media/app_icon.webp" alt="Anany Pathak" />
+        <span>Anany Pathak</span>
+      </a>
+      <button id="nav-toggle" class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+      <ul id="nav-links" class="nav-links">
+        <li><a href="#flagship">Paper Plane</a></li>
+        <li><a href="#shooter">Jetstrike Arena</a></li>
+        <li><a href="#hangar">3D Lab</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li>
+          <button id="btn-sfx-nav" class="nav-sfx" type="button" aria-label="Toggle sound effects" title="Toggle sound effects">
+            🔊 SFX
+          </button>
+        </li>
+        <li>
+          <a class="nav-cta" href="https://drive.google.com/file/d/1iNyEUy65ttjzPVfOqLbuznORWx-m3bbd/view?usp=sharing" target="_blank" rel="noopener">
+            Resume ↗
           </a>
-        </div>
-        <button class="navbar-toggler mb-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar"
-          aria-controls="offcanvasNavbar">
-          <iconify-icon icon="system-uicons:menu-hamburger" class="hamburger-menu"></iconify-icon>
-        </button>
-        <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
-          <div class="offcanvas-header">
-            <h5 class="offcanvas-title text-white" id="offcanvasNavbarLabel">Menu</h5>
-            <button type="button" class="btn-close btn-close-white text-reset" data-bs-dismiss="offcanvas"
-              aria-label="Close"></button>
-          </div>
-          <div class="offcanvas-body ">
-            <div class="main-menu text-center d-lg-flex align-items-center">
-              <ul class="menu-list list-unstyled d-lg-flex m-0">
-                <li class="menu-item">
-                  <a href="https://play.google.com/store/apps/dev?id=8487883849514391614" target="_blank" class="item-anchor active" data-effect="Home">My PlayStore Apps</a>
-                </li>
-                <li class="menu-item">
-                  <a href="https://ananypathak.artstation.com/projects/8bVoYG" target="_blank" class="item-anchor" data-effect="Blogs">ArtStation Portfolio</a>
-                </li>
-                <li class="menu-item">
-                  <a href="https://github.com/AnanyPathak" target="_blank" class="item-anchor" data-effect="Shop">GitHub</a>
-                </li>
-                <li class="menu-item">
-                  <a href="index.html" class="item-anchor" data-effect="Blogs">Music</a>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-      </div>
+        </li>
+      </ul>
     </nav>
   </header>
-  <div id="billboard" class="padding-large overflow-hidden">
-    <div class="container">
-      <div class="row d-flex flex-wrap align-items-center">
-        <div class="col-md-7 col-sm-8">
-          <div class="banner-content content-light m-0 mt-5 mt-md-0">
-            <h1 class="banner-title m-0">My Portfolio</h1>
-            <p class="grey">UNREAL ENGINE & UNITY DEVELOPER</p>
-            <div class="btn-wrap d-flex flex-wrap">
-              <a href="https://drive.google.com/file/d/1iNyEUy65ttjzPVfOqLbuznORWx-m3bbd/view?usp=sharing" target="_blank" class="btn btn-linear btn-medium mt-3">My Resume</a>
-              <a href="https://www.linkedin.com/in/ananypathak" target="_blank" class="btn btn-outline-linear btn-medium mt-3">LinkedIn</a>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-5 col-sm-8">
-          <div class="image-holder">
-            <img src="banner.png" alt="banner" class="banner-image img-fluid">
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <section id="association-with" class="padding-large pt-5 pattern-blur">
-    <div class="pattern-overlay left-side-pattern">
-      <img src="images/pattern-blur-left.png">
-    </div>
-  </section>
-  <section id="product-card" class="">
-    <div class="container">
-      <div class="row">
-        <div class="section-header text-center">
-          <h2 class="section-title light">My Work on Unreal Engine </h2>
-        </div>
-        <div class="swiper product-swiper">
-          <div class="swiper-wrapper">
-            <div class="swiper-slide">
-              <div class="product-item">
-                <div class="image-holder">
-                  <img src="images/pic10.jpg" alt="collection" class="rounded-shape">
-                </div>
-                <div class="product-detail bg-light">
-                  <div class="card-header d-flex flex-wrap justify-content-between">
-                    <h3 class="card-title">SUPER MARIO PROJECT</h3>
-                  </div>
-                  <div class="clients-detail">
-                    <img src="images/clients-item1.jpg" alt="clients" class="circle-shape">
-                    <span class="clients-name">Anany Pathak</span>
-                  </div>
-                  <div class="btn-card">
-                    <a href="https://drive.google.com/file/d/1s3U5usjxW_OdUFRqoBvVq6IhHeNpKvYd/view" target="_blank" class="btn btn-linear btn-full btn-rounded btn-medium">Download Demo</a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          <div class="swiper-slide">
-              <div class="product-item">
-                <div class="image-holder">
-                  <img src="Gg.png" alt="collection" class="rounded-shape">
-                </div>
-                <div class="product-detail bg-light">
-                  <div class="card-header d-flex flex-wrap justify-content-between">
-                    <h3 class="card-title">My Apps on Playstore</h3>
-                  </div>
-                  <div class="clients-detail">
-                    <img src="images/clients-item1.jpg" alt="clients" class="circle-shape">
-                    <span class="clients-name">Anany Pathak</span>
-                  </div>
-                  <div class="btn-card">
-                    <a href="https://play.google.com/store/apps/dev?id=8487883849514391614" target="_blank" class="btn btn-linear btn-full btn-rounded btn-medium">PlayStore Link</a>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="swiper-slide">
-              <div class="product-item">
-                <div class="image-holder">
-                  <img src="images/car_R.jpg" alt="collection" class="rounded-shape">
-                </div>
-                <div class="product-detail bg-light">
-                  <div class="card-header d-flex flex-wrap justify-content-between">
-                    <h3 class="card-title">Racing Car</h3>
-                  </div>
-                  <div class="clients-detail">
-                    <img src="images/clients-item1.jpg" alt="clients" class="circle-shape">
-                    <span class="clients-name">Anany Pathak</span>
-                  </div>
-                  <div class="btn-card">
-                    <a href="https://www.youtube.com/watch?v=N5Exq86y2Ws" target="_blank" class="btn btn-linear btn-full btn-rounded btn-medium">Project Video</a>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="swiper-slide">
-              <div class="product-item">
-                <div class="image-holder">
-                  <img src="images/action.jpg" alt="collection" class="rounded-shape">
-                </div>
-                <div class="product-detail bg-light">
-                  <div class="card-header d-flex flex-wrap justify-content-between">
-                    <h3 class="card-title">Action Platformer</h3>
-                  </div>
-                  <div class="clients-detail">
-                    <img src="images/clients-item1.jpg" alt="clients" class="circle-shape">
-                    <span class="clients-name">Anany Pathak</span>
-                  </div>
-                  <div class="btn-card">
-                    <a href="#" class="btn btn-linear btn-full btn-rounded btn-medium">Project Link</a>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="swiper-slide">
-              <div class="product-item">
-                <div class="image-holder">
-                  <img src="images/demo_game.jpg" alt="collection" class="rounded-shape">
-                </div>
-                <div class="product-detail bg-light">
-                  <div class="card-header d-flex flex-wrap justify-content-between">
-                    <h3 class="card-title">A simple Demo Game</h3>
-                  </div>
-                  <div class="clients-detail">
-                    <img src="images/clients-item1.jpg" alt="clients" class="circle-shape">
-                    <span class="clients-name">Anany Pathak</span>
-                  </div>
-                  <div class="btn-card">
-                    <a href="https://youtu.be/K6vSIi6FQnA?si=bfd1HfMWTpCqO35y" target="_blank" class="btn btn-linear btn-full btn-rounded btn-medium">Project Video</a>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="swiper-slide">
-              <div class="product-item">
-                <div class="image-holder">
-                  <img src="images/mainmenu.jpg" alt="collection" class="rounded-shape">
-                </div>
-                <div class="product-detail bg-light">
-                  <div class="card-header d-flex flex-wrap justify-content-between">
-                    <h3 class="card-title">Main Menu System</h3>
-                  </div>
-                  <div class="clients-detail">
-                    <img src="images/clients-item1.jpg" alt="clients" class="circle-shape">
-                    <span class="clients-name">Anany Pathak</span>
-                  </div>
-                  <div class="btn-card">
-                    <a href="https://youtu.be/CAhZ4u0bhVA" target="_blank" class="btn btn-linear btn-full btn-rounded btn-medium">Project Video</a>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="swiper-slide">
-              <div class="product-item">
-                <div class="image-holder">
-                  <img src="images/ai.jpg" alt="collection" class="rounded-shape">
-                </div>
-                <div class="product-detail bg-light">
-                  <div class="card-header d-flex flex-wrap justify-content-between">
-                    <h3 class="card-title">AI Actions</h3>
-                  </div>
-                  <div class="clients-detail">
-                    <img src="images/clients-item1.jpg" alt="clients" class="circle-shape">
-                    <span class="clients-name">Anany Pathak</span>
-                  </div>
-                  <div class="btn-card">
-                    <a href="https://www.linkedin.com/posts/ananypathak_npc-unrealengine5-activity-7131756718149033984-sO6d?utm_source=share&utm_medium=member_desktop" target="_blank" class="btn btn-linear btn-full btn-rounded btn-medium">Project Video</a>
-                  </div>
-                </div>
-              </div>
-            </div>
-			     <div class="swiper-slide">
-              <div class="product-item">
-                <div class="image-holder">
-                  <img src="images/PG.png" alt="collection" class="rounded-shape" width="532" height="640">
-                </div>
-                <div class="product-detail bg-light">
-                  <div class="card-header d-flex flex-wrap justify-content-between">
-                    <h3 class="card-title">VaultVenture 3D</h3>
-                  </div>
-                  <div class="clients-detail">
-                    <img src="images/clients-item1.jpg" alt="clients" class="circle-shape">
-                    <span class="clients-name">Anany Pathak</span>
-                  </div>
-                  <div class="btn-card">
-                    <a href="https://ananypathak.artstation.com/projects/rlgBRe" target="_blank" class="btn btn-linear btn-full btn-rounded btn-medium">Game Visuals</a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="swiper-pagination"></div>
-    </div>
-  </section>
-  <section id="top-creators" class="padding-large">
-        <div class="product-content overflow-hidden">
-          <div class="row d-flex flex-wrap">
-            <div class="col-md-3 col-sm-6">
-              <div class="product-item bg-blue-trans border-rounded">
-                <div class="product-detail text-center">
-                  <div class="clients-detail">
-                    <img src="images/clients-item-lg1.jpg" alt="clients" class="circle-shape">
-                  </div>
-                  <h3 class="block-title">Anany Pathak</h3>
-                  <div class="btn-card">
-                    <a href="https://www.linkedin.com/in/ananypathak" target="_blank" class="btn btn-linear btn-rounded btn-medium">View Details</a>
-                  </div>
-                </div>
-              </div>
-            </div>
-  </section>
-  <section id="subscribe" class=" pattern-circle">
-    <div class="pattern-overlay">
-      <img src="images/pattern-overlay.png" alt="pattern-overlay">
-    </div>
-    <div class="container">
-      <div class="row d-flex flex-wrap justify-content-center">
-        <div class="col-md-6">
-          <div class="image-holder">
-            <img src="images/single-image.jpg" alt="single image" class="banner-image">
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="subscribe-content">
-            <div class="subscribe-header">
-              <h3 class="subscribe-title light">Subscribe And get Latest news update about Game Dev.</h3>
-            </div>
-            <form id="form" class="d-flex justify-content-between bg-blue-trans rounded-3">
-              <input type="text" name="email" placeholder="Write your email here"
-                class="btn-rounded w-100 content-dim-light align-self-center bg-transparent border-0">
-              <button class="btn btn-linear btn-medium rounded-0">Subscribe</button>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-  <section id="blog" class="padding-large">
-    <div class="container">
-      <div class="row overflow-hidden">
-        <div class="section-header d-md-flex justify-content-between ">
-          <h2 class="section-title light">Latest Updates</h2>
-          <div>
-            <a href="https://www.linkedin.com/in/ananypathak" target="_blank" class="btn btn-linear btn-medium">LinkedIn Updates</a>
-          </div>
-        </div>
-        <div class="product-content">
-          <div class="row">
-            <div class="col-md-3 col-sm-6">
-              <div class="product-item bg-blue-trans p-3 rounded-1 mb-3 ">
-                <div class="product-detail">
-                  <div class="clients-detail">
-                    <a href="https://www.linkedin.com/posts/ananypathak_unrealengine5-gamedevelopment-supermario-activity-7151382539604004864-a7BD?utm_source=share&utm_medium=member_desktop" target="_blank"> <img src="images/nft-item1.jpg" alt="clients"> </a>
-                  </div>
-                  <div class="btn-card">
-                    <a href="blog-single.html" class="view-btn">𝐌𝐚𝐫𝐢𝐨 𝐢𝐧 𝐔𝐧𝐫𝐞𝐚𝐥 𝐄𝐧𝐠𝐢𝐧𝐞 5</a>
-                  </div>
-                  <a href="blog-single.html">
-                    <h3 class="block-title">I’m thrilled to announce the creation of a new 𝐌𝐚𝐫𝐢𝐨 𝐠𝐚𝐦𝐞.</h3>
-                  </a>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-3 col-sm-6">
-              <div class="product-item bg-blue-trans p-3 rounded-1 mb-3 ">
-                <div class="product-detail">
-                  <div class="clients-detail">
-                    <a href="blog-single.html"> <img src="images/nft-item2.jpg" alt="clients"> </a>
-                  </div>
-                  <div class="btn-card">
-                    <a href="https://www.linkedin.com/posts/ananypathak_unrealengine-unrealengine5-gamedevelopment-activity-7142790416797515776-HKTC?utm_source=share&utm_medium=member_desktop" target="_blank" class="view-btn">A Platformer Game</a>
-                  </div>
-                  <a href="https://www.linkedin.com/posts/ananypathak_unrealengine-unrealengine5-gamedevelopment-activity-7142790416797515776-HKTC?utm_source=share&utm_medium=member_desktop" target="_blank">
-                    <h3 class="block-title">I’m excited to share with you my latest project: A platformer game </h3>
-                  </a>
 
-                </div>
-              </div>
-            </div>
-            <div class="col-md-3 col-sm-6">
-              <div class="product-item bg-blue-trans p-3 rounded-1 mb-3 ">
-                <div class="product-detail">
-                  <div class="clients-detail">
-                    <a href="https://www.linkedin.com/posts/ananypathak_npc-unrealengine5-activity-7131756718149033984-sO6d?utm_source=share&utm_medium=member_desktop" target="_blank"> <img src="images/nft-item3.jpg" alt="clients"> </a>
-                  </div>
-                  <div class="btn-card">
-                    <a href="https://www.linkedin.com/posts/ananypathak_npc-unrealengine5-activity-7131756718149033984-sO6d?utm_source=share&utm_medium=member_desktop" target="_blank" class="view-btn">AI</a>
-                  </div>
-                  <a href="blog-single.html">
-                    <h3 class="block-title">I'm excited to share AI-powered NPC routine in Unreal Engine 5 </h3>
-                  </a>
+  <main>
+    <!-- 1. HERO -->
+    <section id="hero" class="section hero">
+      <div class="hero-content">
+        <div class="badge">
+          <span class="dot"></span>
+          Available for Game Dev &amp; Indie Collabs
+        </div>
+        <h1>
+          Building Worlds<br />
+          That <span class="accent">Fly</span> &amp; <span class="gold">Fight.</span>
+        </h1>
+        <p class="hero-sub">
+          Hi, I'm <strong>Anany Pathak</strong> — a Game Developer crafting 3D mobile, PC &amp; multiplayer experiences in
+          <strong>Godot 4.8</strong>, <strong>Unreal Engine 5</strong>, and <strong>Unity</strong>.
+        </p>
+        <div class="hero-actions">
+          <a href="#flagship" class="btn btn-primary">Paper Plane 3D</a>
+          <a href="#shooter" class="btn btn-glass">Jetstrike Arena</a>
+          <a href="#hangar" class="btn btn-outline">Launch 3D Lab</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><strong>2</strong><span>Flagship Godot Games</span></div>
+          <div class="stat"><strong>11+</strong><span>Biomes &amp; Arenas</span></div>
+          <div class="stat"><strong>ENet</strong><span>LAN / Online PvP</span></div>
+          <div class="stat"><strong>12+</strong><span>Shipped &amp; UE5 Demos</span></div>
+        </div>
+      </div>
 
-                </div>
-              </div>
-            </div>
-            <div class="col-md-3 col-sm-6">
-              <div class="product-item bg-blue-trans p-3 rounded-1 mb-3 ">
-                <div class="product-detail">
-                  <div class="clients-detail">
-                    <a href="blog-single.html"> <img src="images/nft-item4.jpg" alt="clients"> </a>
-                  </div>
-                  <div class="btn-card">
-                    <a href="https://www.linkedin.com/posts/ananypathak_unrealengine-gamedevelopment-indiedev-activity-7138272443734953984-fjLC?utm_source=share&utm_medium=member_desktop" target="_blank" class="view-btn">Racing car</a>
-                  </div>
-                  <a href="https://www.linkedin.com/posts/ananypathak_unrealengine-gamedevelopment-indiedev-activity-7138272443734953984-fjLC?utm_source=share&utm_medium=member_desktop" target="_blank">
-                    <h3 class="block-title">I'm excited to share a vehicle system for a racing game in Unreal Engine 5.3</h3>
-                  </a>
+      <div class="hero-float-hint">
+        <span class="hint-chip">Live 3D Models from Godot • Scroll or test the Hangar</span>
+      </div>
+    </section>
 
-                </div>
-              </div>
+    <!-- 2. FLAGSHIP SHOWCASE: PAPER PLANE ADVENTURE -->
+    <section id="flagship" class="section flagship">
+      <div class="flagship-grid">
+        <div class="glass-card flagship-copy">
+          <span class="eyebrow">Featured Release • Godot 4.8 • Android</span>
+          <h2>Paper Plane <span class="accent">Adventure</span></h2>
+          <p>
+            A vibrant 3D arcade air-combat &amp; racing game wrapped in a folded-paper world.
+            Take off in a <strong>Fighter Jet with wing missiles</strong> for Strike Missions and 2-minute Enemy Air Force raids —
+            or dive into <strong>Classic Mode</strong>, a handcrafted world made entirely of paper and cardboard.
+          </p>
+
+          <ul class="feature-list">
+            <li><span class="fi">✈</span><div><strong>Jet &amp; Paper Flight</strong> — Wing-mounted missiles, barrel-roll evades, lock-on HUD &amp; slow-motion deciding hits.</div></li>
+            <li><span class="fi">🚨</span><div><strong>2-Minute Air Force Raid</strong> — Survive too long and a flare calls in an enemy jet squadron with a live cinematic intro.</div></li>
+            <li><span class="fi">📜</span><div><strong>Classic Paper World</strong> — 5 solo missions vs. a cardboard army throwing darts, shurikens &amp; burning paper.</div></li>
+            <li><span class="fi">🌍</span><div><strong>6 Biomes &amp; Low-Poly Peaks</strong> — Meadows, Bharat City, Rainforest, Golden Desert, Glaciers &amp; Emerald Islands.</div></li>
+            <li><span class="fi">⚔</span><div><strong>1v1 &amp; 8-Pilot Multiplayer</strong> — Offline bots or direct LAN/IP matches with custom paint &amp; upgrades.</div></li>
+          </ul>
+
+          <div class="flagship-cta">
+            <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.ananypathak.paperplaneadventure" target="_blank" rel="noopener">
+              Google Play Listing ↗
+            </a>
+            <button id="btn-play-sound" class="btn btn-glass" type="button">Play Trailer with Sound</button>
+          </div>
+
+          <div class="qr-row">
+            <img src="assets/media/qr_android.png" alt="QR code to Google Play" class="qr-mini" />
+            <div>
+              <strong>Scan on Android</strong>
+              <span>Opens Paper Plane Adventure on Google Play Store</span>
             </div>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
-  <footer id="footer" class="padding-large pattern-blur">
-    <div class="pattern-overlay pattern-blur-footer right-side-pattern">
-      <img src="images/footer-pattern.png">
-    </div>
-    <div class="container">
-      <div class="row d-flex flex-wrap justify-content-between">
-        <div class="col-lg-4 col-md-6">
-          <div class="footer-item item-001">
-            <img src="images/ananypathak_logo.png" alt="logo">
-            <p><h3>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Say hello.</h3></p>
-            <div class="social-media">
-              <ul class="d-flex list-unstyled">
-                <li class="bg-blue-trans border-rounded-circle">
-                  <a href="https://www.facebook.com/ananypathak" target="_blank">
-                    <i class="icon icon-facebook"></i>
-                  </a>
-                </li>
-                <li class="bg-blue-trans border-rounded-circle">
-                  <a href="https://www.twitter.com/ananypathak" target="_blank">
-                    <iconify-icon icon="devicon:twitter"></iconify-icon>
-                  </a>
-                </li>
-                <li class="bg-blue-trans border-rounded-circle">
-                  <a href="https://www.instagram.com/ananypathak" target="_blank">
-                    <i class="icon icon-instagram"></i>
-                  </a>
-                </li>
-                <li class="bg-blue-trans border-rounded-circle">
-                  <a href="https://www.youtube.com/channel/UCpEJ-eHUwtBGtVISM7Fmk_A" target="_blank">
-                    <i class="icon icon-youtube"></i>
-                  </a>
-                </li>
-                <li class="bg-blue-trans border-rounded-circle">
-                  <a href="https://www.linkedin.com/in/ananypathak" target="_blank">
-                    <i class="icon icon-linkedin"></i>
-                  </a>
-                </li>
-              </ul>
-            </div>
+
+        <!-- Phone trailer mockup -->
+        <div class="phone-wrap">
+          <div class="phone-frame">
+            <div class="phone-notch" aria-hidden="true"></div>
+            <video id="promo-video" src="assets/media/promo-30s.mp4" poster="assets/media/feature_graphic.webp" playsinline muted loop controls preload="metadata"></video>
+            <div class="phone-label">9:16 Gameplay Trailer • 30s Cut</div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
+
+    <!-- 2B. SECOND FLAGSHIP: JETSTRIKE ARENA (3D-ShooterMultiplayer) -->
+    <section id="shooter" class="section flagship shooter">
+      <div class="flagship-grid shooter-grid">
+        <div class="shooter-art-wrap">
+          <div class="art-card glass-card">
+            <img src="assets/media/jetstrike_feature.webp" alt="Jetstrike Arena key art" class="shooter-banner" loading="lazy" />
+            <div class="shooter-art-meta">
+              <img src="assets/media/jetstrike_icon.webp" alt="Jetstrike Arena icon" class="shooter-icon" loading="lazy" />
+              <div>
+                <strong>Jetstrike Arena</strong>
+                <span>Godot 4.8 • v1.0.1 • Android, Windows &amp; Dedicated Server</span>
+              </div>
+            </div>
+            <div class="mini-stat-row">
+              <div><strong>7</strong><span>Weapons</span></div>
+              <div><strong>5</strong><span>Arenas</span></div>
+              <div><strong>4</strong><span>Abilities</span></div>
+              <div><strong>60Hz</strong><span>Server Net</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card flagship-copy">
+          <span class="eyebrow">Multiplayer Arena Shooter • Godot 4.8 • ENet</span>
+          <h2>Jetstrike <span class="cyan">Arena</span></h2>
+          <p>
+            A fast, lightweight 3D jetpack arena shooter built completely procedurally in Godot 4.8 —
+            chibi jet-troopers, weapons, arenas, VFX, and synthesized PCM audio. Fight <strong>1v1 Deathmatch</strong>
+            and <strong>2v2 / 4v4 Team Deathmatch</strong> over LAN or online IP with server-authoritative netcode.
+          </p>
+
+          <ul class="feature-list">
+            <li><span class="fi">🌐</span><div><strong>Pro Netcode (ENet)</strong> — 60 Hz client input, 30 Hz snapshots, client-side prediction, interpolation &amp; lag-compensated hit validation.</div></li>
+            <li><span class="fi">🔫</span><div><strong>7 Weapons &amp; Laser Finishes</strong> — Pip Blaster, Buzz SMG, Vanguard AR, Thunder Pump, Longshot Sniper (zoom), Boomtube Rocket &amp; Pop Grenades.</div></li>
+            <li><span class="fi">⚡</span><div><strong>4 Tactical Abilities</strong> — Dash burst, Energy Shield bubble, Regen heal, and Jet Boost super-thrust.</div></li>
+            <li><span class="fi">🏟</span><div><strong>5 Unique Arenas</strong> — Foundry Yard, Canyon Rift, Sky Docks, Dune Bastion (4v4) &amp; Emerald Grove with live wildlife.</div></li>
+            <li><span class="fi">🐾</span><div><strong>Custom Chibi Pilot</strong> — Cat-ear helmet, suit/armor colors, gyro/touch Android controls &amp; offline bot practice.</div></li>
+          </ul>
+
+          <div class="flagship-cta">
+            <button id="btn-inspect-pilot" class="btn btn-cyan" type="button">Inspect Pilot in 3D ↓</button>
+            <a class="btn btn-glass" href="https://github.com/AnanyPathak/3D-ShooterMultiplayer" target="_blank" rel="noopener">
+              GitHub Repo ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE 3D HANGAR & BIOME LAB -->
+    <section id="hangar" class="section hangar">
+      <div class="hangar-layout">
+        <div class="hangar-head">
+          <span class="eyebrow">Live Three.js Sandbox • Paper Plane &amp; Jetstrike</span>
+          <h2>Interactive <span class="gold">3D Hangar Lab</span></h2>
+          <p>
+            Switch seamlessly between the real <strong>Paper Plane Adventure</strong> <code>.glb</code> models and the procedural
+            <strong>Jetstrike Arena</strong> chibi pilot — repaint armor, switch biomes, fire missiles or laser beams, activate shields, and drag 360°.
+          </p>
+        </div>
+
+        <div class="hangar-panel glass-card">
+          <div class="ctrl-group">
+            <label class="ctrl-label">Showcase Model</label>
+            <div class="seg-row">
+              <button class="seg-btn active" data-craft="jet" type="button">Fighter Jet</button>
+              <button class="seg-btn" data-craft="paper" type="button">Paper Plane</button>
+              <button class="seg-btn" data-craft="pilot" type="button">Jetstrike Pilot</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <label class="ctrl-label">Hangar Paint</label>
+            <div class="swatch-row" role="group" aria-label="Plane paint colors">
+              <button class="swatch active" data-color="#f0653e" style="--c:#f0653e" title="Coral Ace" aria-label="Coral Ace"></button>
+              <button class="swatch" data-color="#4eaef5" style="--c:#4eaef5" title="Sky Wing" aria-label="Sky Wing"></button>
+              <button class="swatch" data-color="#f6c53c" style="--c:#f6c53c" title="Gold Dart" aria-label="Gold Dart"></button>
+              <button class="swatch" data-color="#59a851" style="--c:#59a851" title="Emerald" aria-label="Emerald"></button>
+              <button class="swatch" data-color="#e5779c" style="--c:#e5779c" title="Blossom" aria-label="Blossom"></button>
+              <button class="swatch" data-color="#2f3b5c" style="--c:#2f3b5c" title="Midnight" aria-label="Midnight"></button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <label class="ctrl-label">Biome Sky &amp; Lighting</label>
+            <div class="biome-grid">
+              <button class="chip active" data-biome="meadow" type="button">Meadows</button>
+              <button class="chip" data-biome="city" type="button">Bharat City</button>
+              <button class="chip" data-biome="desert" type="button">Desert</button>
+              <button class="chip" data-biome="iceland" type="button">Glaciers</button>
+              <button class="chip" data-biome="islands" type="button">Islands</button>
+              <button class="chip" data-biome="dusk" type="button">Origami Dusk</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <label class="ctrl-label">Combat &amp; Camera</label>
+            <div class="action-row">
+              <button id="btn-fire" class="btn btn-primary btn-sm" type="button">🚀 Fire Missile</button>
+              <button id="btn-roll" class="btn btn-glass btn-sm" type="button">↻ Barrel Roll</button>
+              <button id="btn-shield" class="btn btn-glass btn-sm" type="button">🛡 Shield: OFF</button>
+              <button id="btn-orbit" class="btn btn-outline btn-sm" type="button">🎥 Free Orbit: OFF</button>
+              <button id="btn-sfx-hangar" class="btn btn-glass btn-sm" type="button">🔊 SFX: ON</button>
+            </div>
+          </div>
+
+          <p id="hangar-status" class="hangar-status">
+            Tip: Press <code>F</code> to fire, <code>R</code> to dodge/boost, <code>E</code> for shield. Click <strong>Free Orbit</strong> to inspect 360°.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PROJECTS SHOWCASE -->
+    <section id="projects" class="section projects">
+      <div class="section-head">
+        <span class="eyebrow">Portfolio Archive • 2023 – 2027</span>
+        <h2>Selected <span class="accent">Games</span> &amp; Prototypes</h2>
+        <p>Upgraded from my 2023 portfolio with cleaned links, real demos, and new Godot &amp; UE5 work.</p>
+
+        <div class="filter-bar" role="tablist" aria-label="Filter projects by engine">
+          <button class="filter-btn active" data-filter="all" type="button">All</button>
+          <button class="filter-btn" data-filter="godot" type="button">Godot</button>
+          <button class="filter-btn" data-filter="ue5" type="button">Unreal Engine 5</button>
+          <button class="filter-btn" data-filter="published" type="button">Published &amp; 3D</button>
+        </div>
+      </div>
+
+      <div id="project-grid" class="project-grid"></div>
+    </section>
+
+    <!-- 5. SKILLS & WHAT CHANGED -->
+    <section id="skills" class="section skills">
+      <div class="section-head">
+        <span class="eyebrow">Tech Stack &amp; Capabilities</span>
+        <h2>Tools Behind the <span class="gold">Craft</span></h2>
+      </div>
+
+      <div class="skills-grid">
+        <div class="glass-card skill-card">
+          <h3>Game Engines</h3>
+          <div class="tags">
+            <span>Godot 4.8</span><span>GDScript</span><span>Unreal Engine 5</span><span>Blueprints</span><span>Unity</span><span>C#</span>
+          </div>
+          <p>Gameplay loops, procedural level generation, AI combat pilots, camera choreography, and mobile optimization.</p>
+        </div>
+        <div class="glass-card skill-card">
+          <h3>3D &amp; Web Showcase</h3>
+          <div class="tags">
+            <span>Three.js</span><span>WebGL</span><span>GLB / glTF</span><span>Blender</span><span>Low-Poly Modeling</span><span>Shaders</span>
+          </div>
+          <p>Interactive 3D web portfolios, custom biome lighting, particle trails, and crisp mobile-ready assets.</p>
+        </div>
+        <div class="glass-card skill-card">
+          <h3>Shipping &amp; Systems</h3>
+          <div class="tags">
+            <span>Android (Play Console)</span><span>AdMob</span><span>LAN / IP Multiplayer</span><span>UI/UX Systems</span><span>Git</span><span>Audio &amp; VFX</span>
+          </div>
+          <p>End-to-end delivery from prototype and folded-paper UI to signed APKs, store listings, ads, and promo trailers.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CONTACT -->
+    <section id="contact" class="section contact">
+      <div class="glass-card contact-card">
+        <span class="eyebrow">Say Hello</span>
+        <h2>Let's Build Something <span class="accent">Unforgettable.</span></h2>
+        <p>Open to game development roles, indie collaborations, Android prototypes, and 3D interactive web projects.</p>
+
+        <div class="social-grid">
+          <a href="https://www.linkedin.com/in/ananypathak" target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a href="https://github.com/AnanyPathak" target="_blank" rel="noopener">GitHub ↗</a>
+          <a href="https://play.google.com/store/apps/dev?id=8487883849514391614" target="_blank" rel="noopener">Google Play ↗</a>
+          <a href="https://ananypathak.artstation.com/projects/8bVoYG" target="_blank" rel="noopener">ArtStation ↗</a>
+          <a href="https://www.youtube.com/channel/UCpEJ-eHUwtBGtVISM7Fmk_A" target="_blank" rel="noopener">YouTube ↗</a>
+          <a href="https://www.instagram.com/ananypathak" target="_blank" rel="noopener">Instagram ↗</a>
+          <a href="https://www.twitter.com/ananypathak" target="_blank" rel="noopener">X / Twitter ↗</a>
+          <a href="https://drive.google.com/file/d/1iNyEUy65ttjzPVfOqLbuznORWx-m3bbd/view?usp=sharing" target="_blank" rel="noopener">Resume PDF ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© 2027 <strong>Anany Pathak</strong> • Built with Three.js &amp; real Godot <code>.glb</code> assets • Demo ready for GitHub Pages</p>
+    <p class="footer-note">Edit <code>PROJECTS</code> inside <code>main.js</code> anytime to update links, descriptions, or add new games.</p>
   </footer>
-  <hr>
-  <div id="footer-bottom">
-    <div class="container">
-      <div class="row text-center">
-        <p>© 2023 Copyright. All rights reserved </p>
-      </div>
-    </div>
-  </div>
 
+  <!-- Exit free-orbit floating pill -->
+  <button id="exit-orbit-pill" class="exit-orbit hidden" type="button">
+    Dragging 3D View • Click to Resume Scroll
+  </button>
 
-  <script src="js/jquery-1.11.0.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
-    integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL"
-    crossorigin="anonymous"></script>
-
-  <script src="https://cdn.jsdelivr.net/npm/swiper/swiper-bundle.min.js"></script>
-  <script type="text/javascript" src="js/plugins.js"></script>
-  <script type="text/javascript" src="js/script.js"></script>
-  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <script type="module" src="main.js"></script>
 </body>
-
 </html>
-
-
-
