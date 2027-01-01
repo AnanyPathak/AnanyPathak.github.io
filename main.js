@@ -212,7 +212,7 @@ navLinks.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => 
   navLinks.classList.remove("open");
 }));
 
-// Promo video unmute helper
+// Promo video unmute helper + pause decoding when scrolled off-screen
 const promoVideo = document.getElementById("promo-video");
 const playSoundBtn = document.getElementById("btn-play-sound");
 playSoundBtn.addEventListener("click", () => {
@@ -221,16 +221,25 @@ playSoundBtn.addEventListener("click", () => {
   promoVideo.play().catch(() => {});
   playSoundBtn.textContent = "Playing Trailer (Sound On)";
 });
+if ("IntersectionObserver" in window && promoVideo) {
+  new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting && !promoVideo.paused) promoVideo.pause();
+    });
+  }, { threshold: 0.15 }).observe(promoVideo);
+}
 
 // ============================================================================
 // THREE.JS INTERACTIVE 3D WORLD
 // ============================================================================
 const canvas = document.getElementById("bg-canvas");
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !IS_MOBILE, powerPreference: "high-performance" });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2));
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !IS_MOBILE && (window.devicePixelRatio || 1) <= 1.5, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.25 : 1.35));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.needsUpdate = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.06;
 
@@ -289,7 +298,7 @@ scene.add(hemiLight);
 const sunLight = new THREE.DirectionalLight(BIOMES.meadow.sun, BIOMES.meadow.sunInt);
 sunLight.position.set(22, 28, 16);
 sunLight.castShadow = true;
-sunLight.shadow.mapSize.set(IS_MOBILE ? 512 : 1024, IS_MOBILE ? 512 : 1024);
+sunLight.shadow.mapSize.set(512, 512);
 sunLight.shadow.camera.near = 5;
 sunLight.shadow.camera.far = 90;
 const d = 28;
@@ -505,6 +514,8 @@ const shieldCore = new THREE.Mesh(
   new THREE.SphereGeometry(3.2, 24, 18),
   new THREE.MeshBasicMaterial({ color: "#3ff0ff", transparent: true, opacity: 0.0, depthWrite: false, side: THREE.DoubleSide })
 );
+shieldBubble.visible = false;
+shieldCore.visible = false;
 heroRig.add(shieldBubble, shieldCore);
 let shieldOn = false;
 
@@ -668,8 +679,10 @@ async function populateWorld() {
     }
   }
 
-  // 8. Low-Poly Mountains Ring (biome-tinted!)
+  // 8. Low-Poly Mountains Ring (shared material = 12x fewer uniform updates!)
   if (peak) {
+    const sharedPeakMat = new THREE.MeshStandardMaterial({ color: BIOMES.meadow.peak, roughness: 0.94, flatShading: true });
+    peakMats.push(sharedPeakMat);
     for (let i = 0; i < 12; i++) {
       const ang = (i / 12) * Math.PI * 2 + 0.2;
       const rad = 36 + (i % 3) * 10;
@@ -679,10 +692,7 @@ async function populateWorld() {
       pk.position.set(Math.cos(ang) * rad, -14, Math.sin(ang) * rad - 8);
       pk.rotation.y = ang;
       pk.traverse((m) => {
-        if (m.isMesh && m.material) {
-          m.material = m.material.clone();
-          peakMats.push(m.material);
-        }
+        if (m.isMesh) m.material = sharedPeakMat;
       });
       scene.add(pk);
     }
@@ -713,6 +723,7 @@ async function populateWorld() {
     }
   }
 
+  renderer.shadowMap.needsUpdate = true;
   setTimeout(() => loaderEl.classList.add("done"), 320);
 }
 populateWorld();
@@ -745,6 +756,7 @@ function setCraft(craft) {
   paperModel.visible = craft === "paper";
   pilotModel.visible = craft === "pilot";
   popScale = 0.55;
+  renderer.shadowMap.needsUpdate = true;
   if (craft === "pilot") {
     fireBtnEl.textContent = "⚡ Fire Laser";
     rollBtnEl.textContent = "↑ Jet Boost";
@@ -789,9 +801,10 @@ document.querySelectorAll(".swatch").forEach((sw) => {
   });
 });
 
-// Biome target state (smooth lerp!)
+// Biome target state (smooth lerp, sleeps once converged!)
 let targetBiome = BIOMES.meadow;
 let starTargetOpacity = 0.0;
+let biomeDirty = false;
 document.querySelectorAll("[data-biome]").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll("[data-biome]").forEach((b) => b.classList.remove("active"));
@@ -799,6 +812,7 @@ document.querySelectorAll("[data-biome]").forEach((btn) => {
     const key = btn.dataset.biome;
     targetBiome = BIOMES[key];
     starTargetOpacity = key === "dusk" ? 0.95 : 0.0;
+    biomeDirty = true;
     sfx.biomeShift(key);
   });
 });
@@ -817,7 +831,7 @@ const missileGeo = new THREE.ConeGeometry(0.18, 1.35, 8);
 missileGeo.rotateX(-Math.PI * 0.5);
 const missileMat = new THREE.MeshStandardMaterial({ color: "#fdf6e6", emissive: "#ff6633", emissiveIntensity: 0.7 });
 const puffGeo = new THREE.SphereGeometry(0.22, 8, 8);
-const MAX_PUFFS = 75;
+const MAX_PUFFS = 40;
 
 function spawnMissile(side) {
   const m = new THREE.Mesh(missileGeo, missileMat);
@@ -935,19 +949,28 @@ function animate() {
   const dt = Math.min(0.05, clock.getDelta());
   const t = clock.elapsedTime;
 
-  // Smooth biome transitions
-  const lRate = 1 - Math.exp(-3.2 * dt);
-  skyUniforms.uTop.value.lerp(tmpColor.set(targetBiome.top), lRate);
-  skyUniforms.uMid.value.lerp(tmpColor.set(targetBiome.mid), lRate);
-  skyUniforms.uBot.value.lerp(tmpColor.set(targetBiome.bot), lRate);
-  fog.color.lerp(tmpColor.set(targetBiome.fog), lRate);
-  sunLight.color.lerp(tmpColor.set(targetBiome.sun), lRate);
-  sunLight.intensity += (targetBiome.sunInt - sunLight.intensity) * lRate;
-  hemiLight.color.lerp(tmpColor.set(targetBiome.amb), lRate);
-  islandMat.color.lerp(tmpColor.set(targetBiome.ground), lRate);
-  starMat.opacity += (starTargetOpacity - starMat.opacity) * lRate;
-  const pkCol = tmpColor.set(targetBiome.peak);
-  peakMats.forEach((m) => m.color.lerp(pkCol, lRate * 0.6));
+  // Smooth biome transitions (skip work once converged!)
+  if (biomeDirty) {
+    const lRate = 1 - Math.exp(-3.6 * dt);
+    skyUniforms.uTop.value.lerp(tmpColor.set(targetBiome.top), lRate);
+    skyUniforms.uMid.value.lerp(tmpColor.set(targetBiome.mid), lRate);
+    skyUniforms.uBot.value.lerp(tmpColor.set(targetBiome.bot), lRate);
+    fog.color.lerp(tmpColor.set(targetBiome.fog), lRate);
+    sunLight.color.lerp(tmpColor.set(targetBiome.sun), lRate);
+    sunLight.intensity += (targetBiome.sunInt - sunLight.intensity) * lRate;
+    hemiLight.color.lerp(tmpColor.set(targetBiome.amb), lRate);
+    islandMat.color.lerp(tmpColor.set(targetBiome.ground), lRate);
+    starMat.opacity += (starTargetOpacity - starMat.opacity) * lRate;
+    const pkCol = tmpColor.set(targetBiome.peak);
+    peakMats.forEach((m) => m.color.lerp(pkCol, lRate * 0.8));
+    if (
+      Math.abs(sunLight.intensity - targetBiome.sunInt) < 0.01 &&
+      Math.abs(starTargetOpacity - starMat.opacity) < 0.01 &&
+      Math.abs(fog.color.r - tmpColor.set(targetBiome.fog).r) < 0.005
+    ) {
+      biomeDirty = false;
+    }
+  }
 
   // Scroll-guided choreography
   scrollCur += (scrollTarget - scrollCur) * (1 - Math.exp(-5.0 * dt));
@@ -1009,11 +1032,14 @@ function animate() {
     craneModel.rotation.y = -t * 0.45;
   }
 
-  // Update shield bubble shimmer
+  // Update shield bubble shimmer (skip draw calls when hidden!)
   const shTarget = shieldOn ? 0.42 : 0.0;
   shieldBubble.material.opacity += (shTarget - shieldBubble.material.opacity) * (1 - Math.exp(-8 * dt));
   shieldCore.material.opacity += ((shieldOn ? 0.14 : 0.0) - shieldCore.material.opacity) * (1 - Math.exp(-8 * dt));
-  if (shieldOn) {
+  const showShield = shieldBubble.material.opacity > 0.01;
+  shieldBubble.visible = showShield;
+  shieldCore.visible = showShield;
+  if (showShield) {
     shieldBubble.rotation.y += dt * 0.7;
     shieldBubble.rotation.x += dt * 0.25;
   }
