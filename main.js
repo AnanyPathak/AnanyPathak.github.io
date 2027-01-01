@@ -87,7 +87,7 @@ const PROJECTS = [
     category: "ue5",
     badge: "Unreal Engine 5",
     year: "2023",
-    desc: "Fast-paced UE5 action platformer prototype combining tight character movement with obstacle gameplay. (Fixed dead # link from old site!)",
+    desc: "Fast-paced UE5 action platformer prototype combining tight character movement with obstacle gameplay.",
     tags: ["UE5", "Character Movement", "Combat"],
     cta: "View Post ↗",
     url: "https://www.linkedin.com/posts/ananypathak_unrealengine-unrealengine5-gamedevelopment-activity-7142790416797515776-HKTC",
@@ -886,7 +886,7 @@ function setOrbit(on) {
   orbitBtn.textContent = on ? "🎥 Free Orbit: ON" : "🎥 Free Orbit: OFF";
   statusEl.innerHTML = on
     ? "<strong>Free Orbit Active</strong> — Drag to rotate, scroll to zoom around the real game diorama!"
-    : "Tip: Press <code>F</code> to fire, <code>R</code> to dodge roll. Click <strong>Free Orbit</strong> to inspect 360°.";
+    : "Tip: Press <code>F</code> to fire, <code>R</code> to dodge/boost, <code>E</code> for shield. Click <strong>Free Orbit</strong> to inspect 360°.";
   sfx.orbitBeep(on);
   if (on) {
     controls.target.copy(heroRig.position);
